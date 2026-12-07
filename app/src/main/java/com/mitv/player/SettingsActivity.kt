@@ -45,6 +45,7 @@ class SettingsActivity : AppCompatActivity() {
         updatePin()
 
         findViewById<TextView>(R.id.btnParse).setOnClickListener { parseLink() }
+        findViewById<TextView>(R.id.btnActivate).setOnClickListener { activateWithCode() }
         findViewById<TextView>(R.id.btnSave).setOnClickListener { testAndSave() }
         findViewById<TextView>(R.id.btnSaveNoTest).setOnClickListener {
             if (validate()) {
@@ -165,7 +166,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        (if (prefs.isConfigured) findViewById<TextView>(R.id.btnSave) else link).requestFocus()
+        (if (prefs.isConfigured) findViewById<TextView>(R.id.btnSave) else findViewById<EditText>(R.id.activationCode)).requestFocus()
     }
 
     private fun updatePin() {
@@ -230,6 +231,34 @@ class SettingsActivity : AppCompatActivity() {
                 show("✖ ${XtreamClient.friendlyError(e)}", ok = false)
             } finally {
                 busy = false
+            }
+        }
+    }
+
+    /**
+     * Canjea el código del panel (muga.com.mx/tv) por el servidor, usuario y contraseña,
+     * y los prueba y guarda igual que si se hubieran escrito a mano.
+     */
+    private fun activateWithCode() {
+        if (busy) return
+        val code = findViewById<EditText>(R.id.activationCode).text.toString().filter { it.isDigit() }
+        if (code.length != 8) {
+            show("El código tiene 8 números. Revisa que esté completo.", ok = false)
+            return
+        }
+        busy = true
+        show("Activando…", ok = true)
+        lifecycleScope.launch {
+            try {
+                val r = Activation.redeem(code)
+                server.setText(r.server)
+                username.setText(r.user)
+                password.setText(r.pass)
+                busy = false
+                testAndSave()
+            } catch (e: Exception) {
+                busy = false
+                show("✖ ${e.message ?: "No se pudo activar. Revisa tu internet."}", ok = false)
             }
         }
     }

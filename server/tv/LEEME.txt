@@ -1,0 +1,16 @@
+MuGa TV · Panel de códigos de activación
+
+Subir esta carpeta completa ("tv") a la raíz del sitio muga.com.mx
+(la misma carpeta donde están los archivos del sitio), para que quede:
+
+  https://muga.com.mx/tv/admin.php   ← tu panel (la primera vez te pide crear la contraseña)
+  https://muga.com.mx/tv/api.php     ← lo que usa la app (no hay que abrirlo)
+
+Archivos:
+  admin.php  panel
+  api.php    canje del código desde la app
+  lib.php    funciones (protegido)
+  data/      aquí se guarda la base de datos (protegida con .htaccess)
+  .htaccess  protecciones (es un archivo oculto: hay que subirlo también)
+
+Requisitos: PHP 7.4 o más nuevo con SQLite (los planes de IONOS lo traen).

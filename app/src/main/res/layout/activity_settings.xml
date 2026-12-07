@@ -22,9 +22,60 @@
             android:textSize="28sp"
             android:textStyle="bold" />
 
+        <!-- Lo más fácil: un código de 8 números que genera el administrador en su panel. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@color/surface"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🔑  ¿Te dieron un código? Actívala aquí"
+                android:textColor="@color/text"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Escribe los 8 números con el control y toca «Activar». No hace falta nada más."
+                android:textColor="@color/text_dim"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/activationCode"
+                    style="@style/Input"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:hint="Código de 8 números"
+                    android:inputType="number"
+                    android:maxLength="9"
+                    android:textSize="26sp" />
+
+                <TextView
+                    android:id="@+id/btnActivate"
+                    style="@style/Btn"
+                    android:layout_marginStart="16dp"
+                    android:text="Activar" />
+            </LinearLayout>
+        </LinearLayout>
+
         <TextView
             style="@style/Label"
-            android:text="Atajo: pega aquí el enlace de tu lista (get.php o /playlist/...) y toca «Extraer datos»" />
+            android:layout_marginTop="24dp"
+            android:text="O con los datos a mano. Atajo: pega aquí el enlace de tu lista (get.php o /playlist/...) y toca «Extraer datos»" />
 
         <LinearLayout
             android:layout_width="match_parent"
