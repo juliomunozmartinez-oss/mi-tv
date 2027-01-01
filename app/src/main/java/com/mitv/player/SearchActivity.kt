@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /** Buscar con teclado grande en pantalla, voz y resultados con pósters. */
@@ -96,7 +97,7 @@ class SearchActivity : AppCompatActivity() {
     private fun schedule() {
         searchJob?.cancel()
         searchJob = lifecycleScope.launch {
-            delay(250)
+            delay(300)
             val text = query.text.toString()
             val q = SearchMatcher.tokens(text)
             if (q.isEmpty()) {
@@ -104,16 +105,29 @@ class SearchActivity : AppCompatActivity() {
                 return@launch
             }
             val found = withContext(Dispatchers.Default) {
-                entries.asSequence()
-                    .map { it to SearchMatcher.score(q, it.prepared) }
-                    .filter { it.second > 0 }
-                    .sortedWith(
-                        compareByDescending<Pair<SearchIndex.Entry, Int>> { it.second + it.first.boost }
-                            .thenBy { it.first.card.title.length }
-                    )
-                    .take(60)
-                    .map { it.first.card }
-                    .toList()
+                val qj = q.joinToString(" ")
+                val qc = q.joinToString("")
+                val hits = ArrayList<Pair<SearchIndex.Entry, Int>>()
+                // 1) Lo que coincide directo (muy rápido).
+                for ((n, e) in entries.withIndex()) {
+                    if (n % 2000 == 0) ensureActive() // si ya se escribió otra letra, dejar esta búsqueda
+                    val s = SearchMatcher.quickScore(q, qj, qc, e.prepared)
+                    if (s > 0) hits += e to s
+                }
+                // 2) Solo si hay pocos resultados, buscar también con errores de escritura.
+                if (hits.size < 12 && q.any { it.length >= 4 }) {
+                    val seen = hits.mapTo(HashSet()) { it.first }
+                    for ((n, e) in entries.withIndex()) {
+                        if (n % 1000 == 0) ensureActive()
+                        if (e in seen) continue
+                        val s = SearchMatcher.fuzzyScore(q, e.prepared)
+                        if (s > 0) hits += e to s
+                    }
+                }
+                hits.sortedWith(
+                    compareByDescending<Pair<SearchIndex.Entry, Int>> { it.second + it.first.boost }
+                        .thenBy { it.first.card.title.length }
+                ).take(60).map { it.first.card }
             }
             show("Resultados para «${text.trim()}»", found, "No encontramos «${text.trim()}».\nPrueba con menos letras o con la voz.")
         }

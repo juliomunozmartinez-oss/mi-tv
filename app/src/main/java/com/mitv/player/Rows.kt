@@ -143,7 +143,7 @@ class CardAdapter(
             holder.focusTarget.setOnLongClickListener(null)
         }
         if (card.more) {
-            holder.fallback.text = "Ver todo  →"
+            holder.fallback.text = card.title.ifBlank { "Ver todas" } + "  →"
             holder.fallback.visibility = View.VISIBLE
             holder.title?.text = ""
             holder.subtitle?.visibility = View.GONE

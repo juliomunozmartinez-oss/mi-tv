@@ -679,14 +679,18 @@ class HomeActivity : AppCompatActivity() {
     /** Fila con las primeras tarjetas y, si hay más, una tarjeta «Ver todo» al final. */
     private fun row(title: String, cards: List<Card>, wide: Boolean): Row {
         if (cards.size <= ROW_LIMIT) return Row(title, cards, wide)
-        return Row(title, cards.take(ROW_LIMIT) + moreCard(cards.first().kind), wide) { cards }
+        // «Ver todas» al principio (para encontrarla fácil) y al final de la fila.
+        val more = moreCard(cards.first().kind, cards.size)
+        // Al bajar a la fila se enfoca el primer título; ◀ lleva a «Ver todas».
+        return Row(title, listOf(more) + cards.take(ROW_LIMIT) + more, wide) { cards }.also { it.focusPos = 1 }
     }
 
     /** Igual, pero sin convertir en tarjetas todo el contenido hasta que se pida «Ver todo». */
     private fun <T> row(title: String, items: List<T>, wide: Boolean, toCard: (T) -> Card): Row {
         if (items.size <= ROW_LIMIT) return Row(title, items.map(toCard), wide)
         val shown = items.take(ROW_LIMIT).map(toCard)
-        return Row(title, shown + moreCard(shown.first().kind), wide) { items.map(toCard) }
+        val more = moreCard(shown.first().kind, items.size)
+        return Row(title, listOf(more) + shown + more, wide) { items.map(toCard) }.also { it.focusPos = 1 }
     }
 
     /** Fila «Top 10» con números grandes (y «Ver todo» con el resto del top). */
@@ -700,7 +704,8 @@ class HomeActivity : AppCompatActivity() {
     private fun genreRow(title: String, cards: List<Card>, all: () -> List<Card>): Row =
         Row(title, cards.take(ROW_LIMIT) + moreCard(cards.first().kind), false, all)
 
-    private fun moreCard(kind: Kind) = Card(kind, "__more__", "Ver todo", image = null, more = true)
+    private fun moreCard(kind: Kind, count: Int? = null) =
+        Card(kind, "__more__", if (count != null) "Ver todas ($count)" else "Ver todas", image = null, more = true)
 
     private fun myListCards(v: CatalogView): List<Card> = store.myList.filter(v::canSee).mapNotNull(::cardForKey)
 

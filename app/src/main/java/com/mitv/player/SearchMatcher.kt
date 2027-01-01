@@ -28,6 +28,35 @@ object SearchMatcher {
 
     fun prepare(title: String) = Prepared(tokens(title))
 
+    /** Solo coincidencias directas (rápido): 0 si no coincide así. */
+    fun quickScore(query: List<String>, q: String, qCompact: String, item: Prepared): Int {
+        if (item.tokens.isEmpty()) return 0
+        if (item.joined == q) return 1000
+        if (item.joined.startsWith(q)) return 900
+        if (query.all { qt -> item.tokens.any { it.startsWith(qt) } }) return 800
+        if (item.joined.contains(q) || item.compact.contains(qCompact)) return 700
+        return 0
+    }
+
+    /** Coincidencia con errores de escritura (más lento): solo se usa si lo directo da pocos resultados. */
+    fun fuzzyScore(query: List<String>, item: Prepared): Int {
+        if (item.tokens.isEmpty()) return 0
+        var total = 0
+        for (qt in query) {
+            var best = 0
+            for (t in item.tokens) {
+                // Filtro barato antes de calcular la distancia: misma primera letra y largo parecido.
+                if (t.isEmpty() || t[0] != qt[0] || kotlin.math.abs(t.length - qt.length) > 3 && !t.startsWith(qt)) continue
+                val s = tokenSimilarity(qt, t)
+                if (s > best) best = s
+                if (best == 100) break
+            }
+            if (best == 0) return 0
+            total += best
+        }
+        return 300 + total / query.size
+    }
+
     /** Puntuación de qué tan bien coincide; 0 = no coincide. */
     fun score(query: List<String>, item: Prepared): Int {
         if (query.isEmpty() || item.tokens.isEmpty()) return 0
