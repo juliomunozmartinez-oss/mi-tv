@@ -701,8 +701,10 @@ class HomeActivity : AppCompatActivity() {
     }
 
     /** Fila por tipo: siempre ofrece «Ver todo», que busca en todo el catálogo. */
-    private fun genreRow(title: String, cards: List<Card>, all: () -> List<Card>): Row =
-        Row(title, cards.take(ROW_LIMIT) + moreCard(cards.first().kind), false, all)
+    private fun genreRow(title: String, cards: List<Card>, all: () -> List<Card>): Row {
+        val more = moreCard(cards.first().kind)
+        return Row(title, listOf(more) + cards.take(ROW_LIMIT) + more, false, all).also { it.focusPos = 1 }
+    }
 
     private fun moreCard(kind: Kind, count: Int? = null) =
         Card(kind, "__more__", if (count != null) "Ver todas ($count)" else "Ver todas", image = null, more = true)
